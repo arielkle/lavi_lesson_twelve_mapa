@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מפת מסלול הלמידה · שיעור 12</title>
+<meta name="description" content="מפת מסלול הלמידה של שיעור 12: מהתנסות להטמעה, לוקחים את הלמידה קדימה. התחנות לפי הסדר ב־Classroom, הזמן לכל תחנה, מה עושים ומה מגישים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&display=swap">
+<style>
+/* VOICE: the course notebook, unit 3 in warm amber, as a station-zero map the learner opens first
+   IDEA: before starting, the learner knows the goal, the route, the time each stop takes, what to hand in, and when he is done
+   PICTURE: a vertical route of Classroom items with the same names and icons, a time strip, and a tick per station
+   COLOUR and TYPE: unit 3 amber on warm paper; hand-in stations marked in blue; Frank Ruhl Libre headings, Assistant body
+   LAYOUT: header with goal, time strip, the route, then "how do I know I'm done" and "stuck?" */
+:root{
+ --display:'Frank Ruhl Libre',Georgia,serif;--body:'Assistant',system-ui,sans-serif;
+ --bg:#f4f2f8;--surface:#fff;--sunk:#f8f6fb;--ink:#1f1a2b;--muted:#5d566d;--line:#e3deec;--line-strong:#cfc7dd;
+ --accent:#6a4fb0;--accent-ink:#fff;--accent-soft:#eee8fa;--hand:#9a5b00;--hand-soft:#fff2d9;--good:#24813c;--good-soft:#e3f3e7;
+ --shadow:0 1px 2px rgba(31,26,43,.05),0 10px 30px rgba(31,26,43,.07)}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#16131d;--surface:#1f1b28;--sunk:#262131;--ink:#ece8f4;--muted:#aaa2bb;--line:#342e42;--line-strong:#4a4259;
+ --accent:#b9a2f2;--accent-ink:#16131d;--accent-soft:#2e2645;--hand:#f3c26b;--hand-soft:#33291a;--good:#5fcf78;--good-soft:#1b3324;
+ --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25)}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.wrap{max-width:860px;margin:0 auto;padding:24px 18px 48px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:8px}
+.unit{align-self:flex-start;font-size:13.5px;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:3px 12px}
+.course{font-size:14px;font-weight:700;color:var(--muted)}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(28px,5vw,40px);line-height:1.15}
+.goal{background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--accent);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.goal b{font-size:13.5px;color:var(--accent);letter-spacing:.02em}
+.goal p{font-size:17.5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(21px,3vw,25px);line-height:1.25}
+.sub{color:var(--muted);font-size:15px}
+
+/* time strip */
+.strip{display:flex;gap:3px;height:34px;border-radius:10px;overflow:hidden;margin-top:12px}
+.seg{display:grid;place-items:center;font-size:12.5px;font-weight:800;background:var(--accent-soft);color:var(--accent);min-width:0;white-space:nowrap;overflow:hidden;border:0;padding:0 4px}
+.seg.hand{background:var(--hand-soft);color:var(--hand)}
+.seg.done{background:var(--good-soft);color:var(--good)}
+.strip-legend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--muted)}
+.prog{font-weight:800;color:var(--ink)}
+
+/* route */
+.route{list-style:none;display:flex;flex-direction:column;gap:0;position:relative;margin-top:6px}
+.route::before{content:"";position:absolute;inset-inline-start:27px;top:30px;bottom:30px;width:3px;background:var(--line);border-radius:2px}
+.st{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:8px 0}
+.dot{position:relative;z-index:1;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:3px solid var(--line-strong);color:var(--accent)}
+.dot svg{width:26px;height:26px}
+.st.hand .dot{color:var(--hand);border-color:color-mix(in srgb,var(--hand) 55%,var(--line))}
+.st.here .dot{border-color:var(--accent);background:var(--accent-soft)}
+.st.done .dot{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.box{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.st.here .box{border-color:var(--accent)}
+.st.done .box{border-color:color-mix(in srgb,var(--good) 50%,var(--line))}
+.head{width:100%;border:0;background:none;text-align:right;display:flex;align-items:center;gap:10px;padding:12px 14px}
+.titles{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.titles .k{font-size:13px;font-weight:800;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.titles b{font-size:17.5px;line-height:1.35}
+.chip{font-size:12.5px;font-weight:800;border-radius:999px;padding:1px 9px;background:var(--accent-soft);color:var(--accent)}
+.chip.hand{background:var(--hand-soft);color:var(--hand)}
+.chip.here{background:var(--accent);color:var(--accent-ink)}
+.chip.ok{background:var(--good-soft);color:var(--good)}
+.chev{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sunk);color:var(--muted);font-weight:900;transition:transform .2s}
+.st[data-open="true"] .chev{transform:rotate(180deg)}
+.body{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.body[hidden]{display:none}
+.body dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;font-size:15.5px}
+.body dt{font-weight:800;color:var(--muted)}
+.body .tip{font-size:14.5px;background:var(--sunk);border-radius:10px;padding:8px 12px;color:var(--muted)}
+.body .tip b{color:var(--ink)}
+.done-btn{align-self:flex-start;border:1.5px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14.5px;display:inline-flex;gap:8px;align-items:center}
+.done-btn .bx{width:20px;height:20px;border-radius:6px;border:2px solid var(--line-strong);display:grid;place-items:center;font-size:13px;color:transparent}
+.done-btn[aria-pressed="true"]{border-color:var(--good);color:var(--good);background:var(--good-soft)}
+.done-btn[aria-pressed="true"] .bx{background:var(--good);border-color:var(--good);color:#fff}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .card{display:flex;flex-direction:column;gap:8px}
+.two ul{padding-inline-start:20px;display:flex;flex-direction:column;gap:4px;font-size:15.5px}
+.model{border:1.5px dashed var(--line-strong);border-radius:14px;padding:12px 16px;font-size:15px;color:var(--muted);background:var(--sunk)}
+.model b{color:var(--ink)}
+.note{font-size:14px;color:var(--muted)}
+.reset{border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:700;align-self:flex-start}
+.finish{display:none;background:var(--good);color:#fff;border-radius:14px;padding:14px 18px;font-family:var(--display);font-size:20px;line-height:1.45}
+.finish.show{display:block}
+@media (max-width:640px){.wrap{padding:16px 12px 40px}.two{grid-template-columns:1fr}.st{grid-template-columns:46px minmax(0,1fr);gap:10px}.dot{width:44px;height:44px}.dot svg{width:22px;height:22px}.route::before{inset-inline-start:21px}.body dl{grid-template-columns:1fr;gap:2px}.body dd{margin-bottom:6px}.seg span{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <span class="unit">נושא 4 · מעריכים, משפרים ומטמיעים למידה עצמאית</span>
+ <p class="course">שיעור 12 · מפת מסלול הלמידה</p>
+ <h1>מהתנסות להטמעה: לוקחים את הלמידה קדימה</h1>
+</header>
+
+<div class="goal"><b>המטרה של השיעור</b><p>זה השיעור האחרון בהשתלמות. לא תבנו היום יחידה חדשה: תבדקו שהיחידה שבניתם שלמה, תשלימו שיפור אחד ממוקד, תכתבו רפלקציה מקצועית ותתכננו את הצעד הבא. בסוף תגישו תיק תוצר מסכם.</p></div>
+
+<section class="card" aria-labelledby="planH">
+ <h2 id="planH">התוכנית: כ־45 דקות, ארבע תחנות</h2>
+ <p class="sub">אפשר לעבוד ברצף או לחלק לשני מפגשים: שני השלבים הראשונים באפליקציה במפגש אחד, ואחר כך שאר השלבים, ההגשות והמבדק. העבודה באפליקציה נשמרת בדפדפן.</p>
+ <div class="strip" id="strip" aria-hidden="true"></div>
+ <div class="strip-legend"><span><span class="prog" id="prog"></span></span><span>סגול: לומדים ומתרגלים · כתום: מגישים ב־Classroom</span></div>
+</section>
+
+<section class="card" aria-labelledby="routeH">
+ <h2 id="routeH">המסלול, לפי הסדר ב־Classroom</h2>
+ <p class="sub">השמות כאן זהים לשמות הפריטים בנושא. לחצו על תחנה כדי לראות מה עושים בה, וסמנו ״סיימתי״ כשהשלמתם אותה.</p>
+ <ol class="route" id="route"></ol>
+ <div class="finish" id="finish" role="status">סיימתם את שיעור 12 ואת ההשתלמות כולה. כל הכבוד! עכשיו הזמן להפעיל את היחידה בכיתה, ללמוד מהשטח ולהתחיל מחזור שיפור נוסף.</div>
+</section>
+
+<div class="two">
+ <section class="card" aria-labelledby="doneH">
+  <h2 id="doneH">איך יודעים שסיימתי?</h2>
+  <ul>
+   <li>הגשתי במשימה ב־Classroom מסמך Google Docs עם תיק התוצר, כולל הקישור ליחידה.</li>
+   <li>וידאתי שלמנחה יש הרשאת צפייה ביחידה ב־Classroom.</li>
+   <li>הדבקתי את הרפלקציה בשאלה ב־Classroom והגשתי.</li>
+   <li>השלמתי את המבדק המסכם.</li>
+  </ul>
+ </section>
+ <section class="card" aria-labelledby="helpH">
+  <h2 id="helpH">נתקעתם?</h2>
+  <ul>
+   <li>המילוי האוטומטי לא זיהה את היחידה? ודאו שהעתקתם את ההגשות משיעורים 7, 10 ו־11 כמו שהן, בלי שינויים, והדבקתם אותן אחת אחרי השנייה. אפשר גם למלא את השדות ידנית.</li>
+   <li>מפת השלמות מראה רכיב שמופיע בהגשות, אבל זה לא מספיק: פתחו את היחידה ב־Classroom ובדקו שהוא באמת שם.</li>
+   <li>הכפתורים ״העתקת תיק התוצר״ ו״העתקת הרפלקציה״ לא שולחים דבר. הם מעתיקים, וההגשה נעשית ב־Classroom.</li>
+   <li>העבודה באפליקציה נשמרת בדפדפן שבו עבדתם. כדאי לסיים ולהגיש באותו מחשב.</li>
+   <li>שאלה למנחה? כתבו תגובה פרטית באחת המשימות ב־Classroom.</li>
+  </ul>
+ </section>
+</div>
+
+<p class="model"><b>שימו לב:</b> המפה הזו היא דוגמה לתחנת הפתיחה ״מתחילים כאן״ שהקמתם בשיעור 7 לתלמידים שלכם. יש בה מטרה, תוכנית עם זמנים, בחירה (לעבוד ברצף או בשני מפגשים) ובדיקה עצמית: ארבעה מתוך חמשת המרכיבים של למידה עצמאית שהכרתם בשיעור 1.</p>
+<button class="reset" id="reset">איפוס הסימונים</button>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const ICON={
+ mat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M10 3v7l2-1.5 2 1.5V3" fill="currentColor"/></svg>',
+ q:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v14h-5l-2 3-2-3H5z"/><path d="M9.8 8.2a2.2 2.2 0 1 1 3 2c-.6.3-.8.7-.8 1.3" stroke-linecap="round"/><circle cx="12" cy="14" r=".6" fill="currentColor"/></svg>',
+ quiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17H6z"/><path d="M9 3h6v3H9z"/><path d="M9 10h6M9 13h6M9 16h4" stroke-linecap="round"/></svg>'};
+/* the stations, in the order of the Classroom topic */
+const ST=[
+ {id:'map',icon:'mat',name:'מפת מסלול הלמידה',kind:'המפה הזו',min:2,here:true,
+  what:'קוראים את המטרה ואת התוכנית, עוברים על התחנות, ומחליטים אם לעבוד ברצף או בשני מפגשים.',get:'תמונה ברורה של השיעור: מה עושים, כמה זמן ומה מגישים.',tip:'אפשר לחזור למפה בכל שלב ולסמן בה מה כבר סיימתם.'},
+ {id:'app',icon:'mat',name:'מהתנסות להטמעה: לוקחים את הלמידה קדימה',kind:'לומדה ואפליקציה',min:35,
+  what:'חמישה שלבים, וכל אחד נפתח בתדרוך קצר: ממפים את יחידת הלמידה, מבצעים שיפור ממוקד, בודקים את ערכת ההערכה, כותבים רפלקציה מקצועית ותוכנית הטמעה, ומרכיבים את תיק התוצר.',get:'תיק התוצר המסכם שלכם ורפלקציה מסכמת. בסוף לוחצים על ״העתקת תיק התוצר״, ואחר כך על ״העתקת הרפלקציה״.',tip:'<b>לפני שמתחילים:</b> העתיקו ב־Classroom את ההגשות שלכם משיעורים 7, 10 ו־11, ופתחו את היחידה שבניתם ב־Classroom. תצטרכו לבדוק בה רכיבים בפועל.'},
+ {id:'ans',icon:'quiz',name:'לחצו עלי והדביקו את תיק התוצר',kind:'משימה',min:3,hand:true,
+  what:'פותחים מסמך Google Docs חדש, מדביקים בו את תיק התוצר שהעתקתם מהאפליקציה (Ctrl+V), ומצרפים אותו למשימה ומגישים.',get:'תיק התוצר המסכם מוגש.',tip:'לפני ההגשה ודאו שלמנחה יש הרשאת צפייה ביחידה ב־Classroom, אחרת לא יוכל לבדוק אותה.'},
+ {id:'refl',icon:'q',name:'לחצו עלי והדביקו את הרפלקציה שלכם',kind:'שאלה',min:2,hand:true,
+  what:'מדביקים את הרפלקציה המסכמת שהעתקתם מסוף האפליקציה: מהו השינוי המשמעותי ביותר בתפיסת ההוראה שלכם במהלך ההשתלמות, ואיך תביאו אותו לידי ביטוי בהמשך.',get:'הרפלקציה המסכמת מוגשת.',tip:'<b>אל תשכחו</b> ללחוץ על ״הגשה״ בתוך Classroom.'},
+ {id:'quiz',icon:'quiz',name:'מבדק מסכם',kind:'מבדק',min:5,hand:true,
+  what:'עונים על שאלות רב־ברירה קצרות על מה שלמדתם בשיעור.',get:'משוב מיידי על כל תשובה.',tip:'אפשר לחזור לאפליקציה אם רוצים לבדוק משהו לפני שעונים.'}];
+const KEY='lavi-map12-v1';let S={done:{},open:{app:true}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object'){S.done=d.done&&typeof d.done==='object'?d.done:{};S.open=d.open&&typeof d.open==='object'?d.open:S.open}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const total=ST.reduce((a,s)=>a+s.min,0),learn=ST.filter(s=>s.id!=='map');
+function render(){
+ $('#strip').innerHTML=ST.map(s=>'<div class="seg'+(s.hand?' hand':'')+(S.done[s.id]?' done':'')+'" style="flex:'+s.min+'">'+s.min+'′<span>&nbsp;'+(s.id==='map'?'מפה':s.kind==='שאלה'?'הגשה':s.kind)+'</span></div>').join('');
+ const n=learn.filter(s=>S.done[s.id]).length,mins=learn.filter(s=>!S.done[s.id]).reduce((a,s)=>a+s.min,0);
+ $('#prog').textContent=n===learn.length?'כל התחנות הושלמו':'הושלמו '+n+' מתוך '+learn.length+' תחנות · נותרו כ־'+mins+' דקות';
+ $('#route').innerHTML=ST.map((s,i)=>{const d=!!S.done[s.id],o=!!S.open[s.id];
+  return '<li class="st'+(s.hand?' hand':'')+(s.here?' here':'')+(d?' done':'')+'" data-open="'+o+'"><span class="dot">'+(d?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':ICON[s.icon])+'</span>'+
+   '<div class="box"><button class="head" data-tog="'+s.id+'" aria-expanded="'+o+'" aria-controls="b-'+s.id+'"><span class="titles"><span class="k">'+(i===0?'תחנה 0':'תחנה '+i)+' · '+s.kind+' · '+s.min+' דק׳'+(s.here?' <span class="chip here">אתם כאן</span>':'')+(s.hand?' <span class="chip hand">מגישים</span>':'')+(d?' <span class="chip ok">✓ הושלם</span>':'')+'</span><b>'+s.name+'</b></span><span class="chev" aria-hidden="true">⌄</span></button>'+
+   '<div class="body" id="b-'+s.id+'"'+(o?'':' hidden')+'><dl><dt>מה עושים</dt><dd>'+s.what+'</dd><dt>מה יוצא מזה</dt><dd>'+s.get+'</dd></dl>'+(s.tip?'<p class="tip">'+s.tip+'</p>':'')+
+   '<button class="done-btn" data-done="'+s.id+'" aria-pressed="'+d+'"><span class="bx" aria-hidden="true">✓</span>'+(d?'סיימתי את התחנה':'סמנו כשסיימתם')+'</button></div></div></li>'}).join('');
+ $$('[data-tog]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.tog;S.open[id]=!S.open[id];save();render();const el=document.querySelector('[data-tog="'+id+'"]');if(el)el.focus()}));
+ $$('[data-done]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.done;S.done[id]=!S.done[id];
+  if(S.done[id]){S.open[id]=false;const nx=ST[ST.findIndex(s=>s.id===id)+1];if(nx&&!S.done[nx.id])S.open[nx.id]=true}
+  save();render();const el=document.querySelector('[data-tog="'+id+'"]');if(el)el.focus()}));
+ $('#finish').classList.toggle('show',n===learn.length)}
+$('#reset').addEventListener('click',()=>{S={done:{},open:{app:true}};save();render()});
+render();
+}
+</script>
+</body>
+</html>
